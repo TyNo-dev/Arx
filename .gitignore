@@ -1,0 +1,6 @@
+# fichiers compilés automatiquement par Python
+__pycache__/
+*.pyc
+
+# résultats de scan exportés (peuvent contenir des infos sur ton réseau)
+*.json

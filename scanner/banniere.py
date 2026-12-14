@@ -1,4 +1,5 @@
 import socket
+from concurrent.futures import ThreadPoolExecutor
 
 def lire_banniere(ip, port):
     try:
@@ -26,7 +27,23 @@ def lire_banniere(ip, port):
         if ligne.lower().startswith("server:"):
             return ligne.strip()
 
-    # sinon on garde la première ligne
-    if lignes:
-        return lignes[0].strip()
-    return ""
+    # sinon on garde le texte brut, en remplaçant les caractères non imprimables
+    # (octets binaires, retours à la ligne...) par des espaces
+    propre = ""
+    for caractere in texte:
+        if caractere.isprintable():
+            propre += caractere
+        else:
+            propre += " "
+    # split() puis join() : enlève les espaces en trop
+    propre = " ".join(propre.split())
+    # on limite la longueur pour garder un tableau lisible
+    return propre[:60]
+
+def lire_bannieres(ip, ports, nb_threads=100):
+    # même principe que scanner_ports : on lit les bannières en parallèle
+    # sinon un service muet coûte jusqu'à 4 s, et les attentes s'additionnent
+    with ThreadPoolExecutor(max_workers=nb_threads) as groupe:
+        textes = groupe.map(lambda port: lire_banniere(ip, port), ports)
+        # dict(zip(...)) : {port1: texte1, port2: texte2, ...}
+        return dict(zip(ports, textes))
