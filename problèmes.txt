@@ -1,0 +1,1 @@
+ipaddress accepte aussi les adresses IPv6 (::1). Notre scanner ne gère que l'IPv4 (AF_INET), donc une cible IPv6 ferait encore planter le programme. Je n'ai rien changé. Si tu veux, c'est une ligne de plus pour refuser l'IPv6.
